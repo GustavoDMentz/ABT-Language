@@ -413,6 +413,76 @@ VERIFICACOES_DOCUMENTADAS = [
 ]
 
 
+def chamadas_de_funcao(ir_json):
+    """(nome, nº de argumentos) de cada chamada cujo alvo é um nome simples, lida da IR real."""
+    out = []
+
+    def v(n):
+        if "n" in n:
+            if n["n"] == "call" and n["a"][0].get("n") == "load":
+                out.append((n["a"][0]["a"][0]["v"], len(n["a"][1]["l"])))
+            for f in n["a"]:
+                v(f)
+        elif "l" in n:
+            for f in n["l"]:
+                v(f)
+    for n in ir_json or []:
+        v(n)
+    return out
+
+
+def checagens_semanticas(simbolos, funcoes, importacoes, ir_json):
+    """O que o validador verifica, APLICADO a este programa. É uma demonstração derivada da AST/IR e dos tokens pela
+    IDE; o veredito oficial é o de validate_ir (que pode checar mais do que isto)."""
+    cs = []
+    usuario = simbolos["usuario"]
+    antes = [s for s in usuario if s["usos"] and (not s["definicoes"] or
+             (s["usos"][0]["linha"], s["usos"][0]["coluna"]) < (s["definicoes"][0]["linha"], s["definicoes"][0]["coluna"]))]
+    n_usos = sum(len(s["usos"]) for s in usuario if s["definicoes"])
+    cs.append({"regra": "Toda variável é definida antes de ser usada", "ok": not antes,
+               "detalhe": ("%d uso(s) de %d nome(s) definido(s) conferidos" % (n_usos, sum(1 for s in usuario if s["definicoes"]))) if not antes else
+               "usada sem definição prévia: " + ", ".join("%s (%d:%d)" % (s["nome"], s["usos"][0]["linha"], s["usos"][0]["coluna"]) for s in antes)})
+    nomes = [f["nome"] for f in funcoes]
+    dup = sorted({n for n in nomes if nomes.count(n) > 1})
+    cs.append({"regra": "Funções sem nome repetido", "ok": not dup,
+               "detalhe": ("%d função(ões) declarada(s)" % len(nomes)) if not dup else "repetidas: " + ", ".join(dup)})
+    pdup = [f["nome"] for f in funcoes if len(set(f["parametros"])) != len(f["parametros"])]
+    cs.append({"regra": "Parâmetros sem nome repetido", "ok": not pdup, "detalhe": "ok" if not pdup else "em: " + ", ".join(pdup)})
+    assin = {f["nome"]: f["aridade"] for f in funcoes}
+    chamadas = [(n, k) for n, k in chamadas_de_funcao(ir_json) if n in assin]
+    ruins = [(n, k) for n, k in chamadas if k != assin[n]]
+    cs.append({"regra": "Chamadas respeitam o número de parâmetros", "ok": not ruins,
+               "detalhe": ("%d chamada(s) a funções do programa conferidas" % len(chamadas)) if not ruins else
+               "; ".join("%s espera %d, recebeu %d" % (n, assin[n], k) for n, k in ruins)})
+    reservados = [s["nome"] for s in usuario if s["nome"] in ("Python", "Julia")]
+    cs.append({"regra": "Namespaces reservados (Python, Julia) não usados como nome", "ok": not reservados,
+               "detalhe": "ok" if not reservados else ", ".join(reservados)})
+    cs.append({"regra": "Importações", "ok": True, "detalhe": ", ".join("%s %s" % (i["tipo"].replace("import_", ""), i["modulo"]) for i in importacoes) or "nenhuma"})
+    return cs
+
+
+CASOS_SEMANTICOS = [
+    ("Variável não definida", "mostrar y\n"),
+    ("Uso antes da atribuição", "mostrar z\nz = 1\n"),
+    ("Número errado de argumentos", "função dobro(n) {\n    retornar n * 2\n}\nmostrar dobro(1, 2)\n"),
+    ("Função duplicada", "função f(a) {\n    retornar a\n}\nfunção f(b) {\n    retornar b\n}\nmostrar f(1)\n"),
+    ("Namespace reservado como nome", "Julia = 1\n"),
+]
+_CASOS = {}
+
+
+def casos_semanticos():
+    """Roda o compilador REAL em pequenos programas inválidos e devolve a resposta de validate_ir a cada um."""
+    if not _CASOS:
+        for titulo, codigo in CASOS_SEMANTICOS:
+            bruto, _ = rodar_julia_inspecao(codigo)
+            sem = bruto["etapas"]["semantica"]
+            _CASOS[titulo] = {"titulo": titulo, "codigo": codigo, "rejeitado": not sem["ok"] and not sem.get("nao_executada"),
+                              "erro": sem.get("erro"), "codigo_erro": sem.get("codigo"), "diagnostico": sem.get("diagnostico"),
+                              "etapa_que_falhou": next((k for k, v in bruto["etapas"].items() if not v["ok"] and not v.get("nao_executada")), None)}
+    return list(_CASOS.values())
+
+
 # ───────────── pacote completo ─────────────
 def construir_pacote(codigo, bruto, ms_parede=None, ms_ide_g2=None):
     """Organiza a saída da Julia + as derivações da IDE num único dicionário (é o que a interface e as
@@ -473,6 +543,7 @@ def construir_pacote(codigo, bruto, ms_parede=None, ms_ide_g2=None):
                  "observacao_tipos": "validate_ir infere tipos internamente, mas não os devolve: a IDE não exibe tipos "
                                      "nem escopos que o compilador não expõe.",
                  **(assinaturas(ast_json) if ast_json else {"funcoes": [], "importacoes": []})}
+    semantica["checagens"] = checagens_semanticas(simbolos, semantica["funcoes"], semantica["importacoes"], ir_json) if ir_json else []
 
     ot = e["otimizacao"]
     if ir_json is not None and ir_opt is not None:

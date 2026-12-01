@@ -143,6 +143,9 @@ def semantica_txt(p):
     if p["etapas_nao_realizadas"]:
         s += "Etapas não realizadas: %s\n" % "; ".join(p["etapas_nao_realizadas"])
     s += "\nFunções declaradas (da AST): %s\n" % (", ".join("%s(%s)" % (f["nome"], ", ".join(f["parametros"])) for f in s_["funcoes"]) or "nenhuma")
+    if s_.get("checagens"):
+        s += "\nRegras conferidas neste programa (derivadas pela IDE; o veredito oficial é o de validate_ir):\n" + "\n".join(
+            "  [%s] %s: %s" % ("ok" if c["ok"] else "FALHOU", c["regra"], c["detalhe"]) for c in s_["checagens"]) + "\n"
     s += "\n%s\n" % s_["observacao_tipos"]
     return s
 
