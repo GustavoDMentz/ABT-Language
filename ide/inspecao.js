@@ -237,7 +237,7 @@ const PAINEIS = {
       } });
     const cxs = viaFonte({ sel: selTokens });
     return h("div", {}, h("div", { class: "acoes" }, botaoExp("Tokens e símbolos (TXT)", "tokens_simbolos"), botaoExp("Símbolos (CSV)", "simbolos_csv")),
-      h("h3", {}, "Tabela de símbolos léxica (exigência acadêmica)"),
+      h("h3", {}, "Tabela de símbolos"),
       nota("Derivada dos tokens reais: cada identificador é classificado pelo contexto (atribuição, laço, cabeçalho de função, chamada, uso). O escopo é o da função cujo bloco contém o símbolo ou 'global'. Clique numa linha para ver as ocorrências no código.", "forte"),
       h("div", { class: "duas" }, tab, cxs),
       s.embutidos_usados.length ? nota("Embutidas/contextuais usadas (não são símbolos do usuário): " + s.embutidos_usados.map(x => x.nome + " (" + x.categoria + ")").join(", ")) : null,
@@ -337,14 +337,14 @@ const PAINEIS = {
     const raizes = a.arvore.map(x => conv(x));
     return h("div", {}, h("div", { class: "acoes" }, botaoExp("AST (JSON)", "ast_json"), botaoExp("AST (texto)", "ast_txt")),
       nota("AST real devolvida por parse_program. Árvore de derivação (G2) e AST são coisas diferentes: veja a aba Análise sintática para a derivação.", "forte"),
-      nota(a.posicoes), arvore(raizes, { extra: extraInstr() }), tabelaCorrespondencia(), h("details", {}, h("summary", {}, "Representação textual (treeprint)"), textoPre(a.texto)));
+      nota(a.posicoes), arvore(raizes, { nivel: 0, extra: extraInstr() }), tabelaCorrespondencia(), h("details", {}, h("summary", {}, "Representação textual (treeprint)"), textoPre(a.texto)));
   },
   ir() {
     const i = P.ir;
     if (!i.arvore) return h("div", {}, nota("Etapa não executada: " + (P.falha ? "uma etapa anterior falhou." : ""), "alerta"));
     return h("div", {}, h("div", { class: "acoes" }, botaoExp("IR (JSON)", "ir_json"), botaoExp("IR (texto)", "ir_txt")),
       nota("IR real devolvida por lower_ir (antes da otimização). Instruções: store (atribuição), print, branch (condicional), foreach (repetição), function, return; expressões: constant, load, binary, call, list, aggregate, filter, map, limit.", "forte"),
-      arvore(i.arvore.map(x => conv(x)), { extra: extraInstr() }), tabelaCorrespondencia(), h("details", {}, h("summary", {}, "Representação textual (treeprint)"), textoPre(i.texto)));
+      arvore(i.arvore.map(x => conv(x)), { nivel: 0, extra: extraInstr() }), tabelaCorrespondencia(), h("details", {}, h("summary", {}, "Representação textual (treeprint)"), textoPre(i.texto)));
   },
   semantica() {
     const s = P.semantica, bloq = P.etapas_nao_realizadas;
