@@ -1,0 +1,6 @@
+# Média de duas notas e comparação
+n1 = 8
+n2 = 5
+resultado = (n1 + n2) / 2
+mostrar resultado
+mostrar resultado >= 6

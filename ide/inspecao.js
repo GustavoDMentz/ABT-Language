@@ -264,7 +264,7 @@ const PAINEIS = {
       g.tabela_m.filter(c => c.producoes.includes(p.n)).forEach(c => M.celulas.get(c.nt + "|" + c.terminal).classList.add("marca"));
     } } }, h("td", { class: "mono" }, p.n), h("td", { class: "mono" }, p.texto))))));
     return h("div", {}, h("div", { class: "acoes" }, botaoExp("Gramática, FIRST, FOLLOW e M (TXT)", "gramatica"), botaoExp("Tabela M (CSV)", "tabela_m_csv"), botaoExp("G2 (JSON)", "g2_json")),
-      nota("G2 é uma gramática ACADÊMICA, um recorte da ABT. FIRST, FOLLOW e a tabela M são calculados agora, programaticamente, a partir das produções de ide/g2.txt. A ABT real não usa esta tabela: seu parser é descendente recursivo.", "forte alerta"),
+      nota("G2 é uma gramática ACADÊMICA, um recorte da ABT. FIRST, FOLLOW e a tabela M são calculados agora, programaticamente, a partir das produções de ide/g2.txt. A ABT real não usa esta tabela: seu parser é descendente recursivo.", "forte"),
       h("p", {}, `Símbolo inicial: ${g.inicial} · ${g.nao_terminais.length} não terminais · ${g.terminais.length} terminais · ${g.producoes.length} produções · ${g.celulas} células em M · conflitos: ${g.conflitos.length}.`),
       nota(g.ll1 ? "Sem conflitos: G2 é LL(1). Isto vale só para G2; a IDE não afirma que a linguagem ABT completa seja LL(1) (a ABT tem funções, textos, e/ou, pipelines etc. fora de G2)." : "HÁ CONFLITOS em M: G2 não é LL(1).", g.ll1 ? "" : "alerta"),
       h("h3", {}, "Produções (clique para marcar as células de M que a usam)"), lista,
@@ -275,15 +275,13 @@ const PAINEIS = {
     const s = P.sintatica, a = s.g2, r = s.real, g = P.g2;
     const topo = h("div", {});
     subst(topo,
-      nota("Duas análises DIFERENTES: (1) o parser real da ABT, descendente recursivo, que é o que o compilador usa; (2) a análise preditiva tabular de G2, didática, calculada pela IDE sobre os tokens reais.", "forte alerta"),
+      nota("Duas análises DIFERENTES: (1) o parser real da ABT, descendente recursivo, que é o que o compilador usa; (2) a análise preditiva tabular de G2, didática, calculada pela IDE sobre os tokens reais.", "forte"),
       h("div", { class: "grade" },
-        h("div", { class: "cartao " + (r.estado === "ok" ? "ok" : r.estado === "falhou" ? "falhou" : "") }, h("b", {}, "Parser real da ABT"), h("div", {}, r.estado === "ok" ? "Aceitou o programa." : r.estado === "falhou" ? "Rejeitou: " + r.erro : "Não executado (etapa anterior falhou)."),
-          r.diagnostico ? h("pre", {}, r.diagnostico) : null, r.posicao ? btn(`Ir para ${pos(r.posicao.linha, r.posicao.coluna)}`, () => fechar(true, r.posicao)) : null),
-        h("div", { class: "cartao " + (a ? (a.aceita ? "ok" : "falhou") : "") }, h("b", {}, "Análise tabular de G2"),
+        !a ? h("div", { class: "cartao " + (r.estado === "ok" ? "ok" : r.estado === "falhou" ? "falhou" : "") }, h("b", {}, "Parser real da ABT"), h("div", {}, r.estado === "ok" ? "Aceitou o programa." : r.estado === "falhou" ? "Rejeitou: " + r.erro : "Não executado (etapa anterior falhou)."),
+          r.diagnostico ? h("pre", {}, r.diagnostico) : null, r.posicao ? btn(`Ir para ${pos(r.posicao.linha, r.posicao.coluna)}`, () => fechar(true, r.posicao)) : null) : null,
+        h("div", { class: "cartao " + (a ? (a.aceita ? "ok" : "falhou") : "") }, h("b", {}, "Análise sintática (G2)"),
           h("div", {}, a ? (a.aceita ? `Aceito em ${a.n_passos} passos.` : `Rejeitado no passo ${a.n_passos}: ${a.erro.mensagem}` + (a.erro.linha ? ` (linha ${a.erro.linha}, coluna ${a.erro.coluna}, lexema "${a.erro.lexema}")` : " (fim da entrada)")) : "Não realizada (erro léxico)."),
           a && !a.aceita && a.erro.linha ? btn(`Ir para ${pos(a.erro.linha, a.erro.coluna)}`, () => fechar(true, a.erro)) : null)),
-      h("p", {}, h("b", {}, "Veredito: "), s.veredito.texto, " ", h("span", { class: "tipo" }, "(" + s.veredito.codigo + ")")),
-      s.fora_do_recorte.length ? tabela(["Símbolo fora do recorte de G2", "Token", "Posição"], s.fora_do_recorte.map(f => [f.lexema, f.tipo, pos(f.linha, f.coluna)]), { mono: [0, 1] }) : null,
       h("div", { class: "acoes" }, botaoExp("Passo a passo (TXT)", "passos"), botaoExp("Resultado e diagnóstico (TXT)", "resultado_sintatico"), botaoExp("Passos (JSON)", "passos_json")));
     if (!a) return topo;
     const nPassos = a.passos.length;
