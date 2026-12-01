@@ -126,3 +126,17 @@ body.insp-aberto{overflow:hidden}
 .insp .acoes:empty{display:none}
 .insp .aviso{padding:6px 16px;font-weight:500}
 .insp .fases{display:none}
+.insp .cartao+h3{margin-top:24px}
+
+/* espaçamento: cartões e blocos não ficam colados */
+.insp .corpo>div>.cartao{margin-bottom:6px}
+.insp .corpo>div>h3,.insp .corpo>div>div>h3{margin-top:30px;margin-bottom:12px}
+.insp .corpo>div>h3:first-child{margin-top:0}
+.insp .grade{gap:18px;margin-top:14px}
+.insp .cartao{padding:14px 18px}
+.insp .cartao>*+*{margin-top:10px}
+.insp .cartao pre{margin:10px 0}
+.insp .cartao .nota{margin-bottom:0}
+.insp .corpo>div>.tabela,.insp .corpo>div>div>.tabela{margin-bottom:6px}
+.insp .corpo>div>button{margin:4px 0 8px}
+.insp .corpo .nota{line-height:1.5;margin:8px 0 12px}

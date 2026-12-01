@@ -295,6 +295,14 @@ class OutrosProgramas(unittest.TestCase):
         self.assertEqual(p["sintatica"]["veredito"]["codigo"], "aceito")
         self.assertEqual({s["nome"]: s["categoria"] for s in p["simbolos"]["usuario"]}["y"], "sem definição no texto")
 
+    def test_regras_semanticas_aplicadas_ao_programa(self):
+        ok = pacote("funcao")["semantica"]["checagens"]
+        self.assertTrue(all(c["ok"] for c in ok))
+        ruim = pacote("erro_semantico")["semantica"]["checagens"]
+        self.assertFalse(ruim[0]["ok"])
+        self.assertIn("y", ruim[0]["detalhe"])                              # coincide com o E021 do validador real
+        self.assertEqual(pacote("erro_lexico")["semantica"]["checagens"], [])
+
     def test_otimizacoes_reais_identificadas(self):
         p = pacote("otimizavel")
         o = p["otimizacao"]

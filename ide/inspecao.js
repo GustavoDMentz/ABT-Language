@@ -308,11 +308,10 @@ const PAINEIS = {
         h("div", {}, h("b", {}, "Ação: "), p.acao));
       if (anterior) anterior.classList.remove("dest");
       anterior = c ? M.celulas.get(c.nt + "|" + c.terminal) : null;
-      if (anterior) { anterior.classList.add("dest"); anterior.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+      if (anterior) { anterior.classList.add("dest"); }
       const feitos = a.passos.slice(0, passo + 1);
       contEl.replaceChildren(...[["Passos realizados", passo + 1], ["Produções aplicadas", feitos.filter(x => x.tipo === "producao").length], ["Tokens casados", feitos.filter(x => x.tipo === "casamento").length]].map(([k, v]) => h("span", {}, k + ": ", h("b", {}, v))));
       linhasEl.forEach((tr, k) => tr.classList.toggle("sel", k === passo));
-      if (rolar) linhasEl[passo].scrollIntoView({ block: "nearest" });
     }
     const parar = () => { clearInterval(timer); timer = null; playBtn.textContent = "▶ Reproduzir"; };
     const playBtn = btn("▶ Reproduzir", () => {
@@ -348,15 +347,27 @@ const PAINEIS = {
       arvore(i.arvore.map(x => conv(x)), { extra: extraInstr() }), tabelaCorrespondencia(), h("details", {}, h("summary", {}, "Representação textual (treeprint)"), textoPre(i.texto)));
   },
   semantica() {
-    const s = P.semantica;
-    const bloq = P.etapas_nao_realizadas;
-    return h("div", {}, h("div", { class: "acoes" }, botaoExp("Análise semântica (TXT)", "semantica")),
-      h("div", { class: "cartao " + (s.estado === "ok" ? "ok" : s.estado === "falhou" ? "falhou" : "") }, h("b", {}, "validate_ir: "), s.estado === "ok" ? "o programa passou na validação semântica." : s.estado === "falhou" ? "o programa foi REJEITADO." : "não executada (etapa anterior falhou)."),
-      s.erro ? h("div", {}, h("h3", {}, `Diagnóstico real (código ${s.codigo})`), h("p", { class: "erro mono" }, s.erro), h("pre", {}, s.diagnostico || ""), s.posicao ? btn(`Ir para ${pos(s.posicao.linha, s.posicao.coluna)}`, () => fechar(true, s.posicao)) : nota("Este erro semântico não traz posição no código: o validador trabalha sobre a IR, que não guarda posições.")) : null,
-      bloq.length ? nota("Etapas que NÃO puderam ser realizadas por causa da falha: " + bloq.join("; ") + ". Programas rejeitados não são executados pelo compilador nem pela IDE.", "forte alerta") : null,
-      h("h3", {}, "Funções e importações (da AST real)"), s.funcoes.length ? tabela(["Função", "Parâmetros", "Aridade"], s.funcoes.map(f => [f.nome, f.parametros.join(", "), f.aridade]), { mono: [0, 1] }) : nota("Nenhuma função declarada."),
-      h("h3", {}, "O que validate_ir verifica"), nota("Lista documentada (docs/src/internals/compiler.md e mensagens do validador), não uma medição desta execução.", ""), h("ul", {}, s.verificacoes_documentadas.map(v => h("li", {}, v))),
-      nota(s.observacao_tipos, "forte alerta"));
+    const s = P.semantica, bloq = P.etapas_nao_realizadas;
+    const casos = h("div");
+    const verCasos = btn("▶ Ver o validador rejeitando erros", async () => {
+      subst(casos, h("p", { class: "nota" }, "Rodando o compilador em 5 programas inválidos… (alguns segundos)"));
+      try {
+        const r = await api("/api/semantica_casos", {});
+        subst(casos, h("div", { class: "grade" }, r.casos.map(c => h("div", { class: "cartao " + (c.rejeitado ? "falhou" : "") },
+          h("b", {}, c.titulo), h("pre", {}, c.codigo.trimEnd()),
+          c.rejeitado ? [h("div", { class: "erro mono" }, `${c.codigo_erro} · ${c.erro}`), h("div", { class: "nota" }, "Rejeitado por validate_ir; geração de código e execução não acontecem.")] : h("div", { class: "nota" }, "O compilador não rejeitou este programa.")))));
+      } catch (e) { subst(casos, h("p", { class: "erro" }, "Não foi possível rodar os casos: " + e.message)); }
+    });
+    return h("div", {}, h("div", { class: "cartao " + (s.estado === "ok" ? "ok" : s.estado === "falhou" ? "falhou" : "") }, h("b", {}, "validate_ir: "), s.estado === "ok" ? "o programa passou na validação semântica." : s.estado === "falhou" ? "o programa foi REJEITADO." : "não executada (etapa anterior falhou)."),
+      s.erro ? h("div", {}, h("h3", {}, `Diagnóstico real (código ${s.codigo})`), h("p", { class: "erro mono" }, s.erro), h("pre", {}, s.diagnostico || ""), s.posicao ? btn(`Ir para ${pos(s.posicao.linha, s.posicao.coluna)}`, () => fechar(true, s.posicao)) : nota("Este erro semântico não traz posição no código: o validador trabalha sobre a IR, que não guarda posições.", "alerta")) : null,
+      bloq.length ? nota("Etapas que NÃO puderam ser realizadas por causa da falha: " + bloq.join("; ") + ". Programas rejeitados não são executados.", "alerta") : null,
+      (s.checagens || []).length ? h("div", {}, h("h3", {}, "Regras conferidas neste programa"),
+        nota("Cada regra foi conferida pela IDE na AST/IR e nos tokens deste programa. O veredito oficial é o de validate_ir acima, que pode verificar mais.", ""),
+        tabela(["", "Regra", "Resultado"], (s.checagens || []).map(c => [h("span", { class: c.ok ? "ok" : "erro" }, c.ok ? "✓" : "✗"), c.regra, c.detalhe]))) : null,
+      s.funcoes.length ? h("div", {}, h("h3", {}, "Funções declaradas"), tabela(["Função", "Parâmetros", "Aridade"], s.funcoes.map(f => [f.nome, f.parametros.join(", "), f.aridade]), { mono: [0, 1] })) : null,
+      h("h3", {}, "O validador em ação"), nota("Compila de verdade cinco programas com erros comuns e mostra a resposta real de validate_ir a cada um.", ""),
+      verCasos, casos,
+      h("details", { class: "info" }, h("summary", {}, "ⓘ O que validate_ir verifica (documentação)"), h("ul", {}, s.verificacoes_documentadas.map(v => h("li", {}, v))), h("p", {}, s.observacao_tipos)));
   },
   otimizacao() {
     const o = P.otimizacao;

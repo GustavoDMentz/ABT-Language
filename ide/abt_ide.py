@@ -139,7 +139,8 @@ class Manipulador(BaseHTTPRequestHandler):
         if not self.host_valido() or self.headers.get("X-IDE-Token") != TOKEN:
             return self.responder(403, "Não autorizado", "text/plain; charset=utf-8")
         rotas = {"/api/executar": self.api_executar, "/api/inspecionar": self.api_inspecionar,
-                 "/api/executar_caminho": self.api_executar_caminho, "/api/exportar": self.api_exportar}
+                 "/api/executar_caminho": self.api_executar_caminho, "/api/exportar": self.api_exportar,
+                 "/api/semantica_casos": self.api_semantica_casos}
         if self.path not in rotas:
             return self.responder(404, "Não encontrado", "text/plain; charset=utf-8")
         try:
@@ -173,6 +174,9 @@ class Manipulador(BaseHTTPRequestHandler):
         """Execução EXPLÍCITA de um caminho (interpretador, Julia gerada ou Julia otimizada). O código Julia
         sai do pacote inspecionado no servidor, nunca do cliente."""
         return inspecao.executar_caminho(str(dados["codigo"]), str(dados["caminho"]), executar)
+
+    def api_semantica_casos(self, dados):
+        return {"casos": inspecao.casos_semanticos()}
 
     def api_exportar(self, dados):
         pacote = inspecao.obter(str(dados["hash"]))
