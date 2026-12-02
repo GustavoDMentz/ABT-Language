@@ -455,7 +455,7 @@ function atualizar() {
   expPainel = []; notasPainel = [];
   const painel = PAINEIS[aba]();
   subst(corpo, notasPainel.length ? h("details", { class: "info" }, h("summary", {}, "ⓘ Sobre esta aba"), notasPainel.map(t => h("p", {}, t))) : null, painel);
-  const comuns = [["Relatório HTML", "relatorio_html"], ["Tudo (ZIP)", "relatorio_zip"], ["Inspeção completa (JSON)", "inspecao_json"]];
+  const comuns = [["Análise completa (.txt)", "analise_completa"], ["Relatório HTML", "relatorio_html"], ["Tudo (ZIP)", "relatorio_zip"], ["Inspeção completa (JSON)", "inspecao_json"]];
   const item = ([r, i]) => h("button", { on: { click: e => { e.target.closest("details").open = false; exportar(i); } } }, r);
   subst(expMenuEl, expPainel.map(item), expPainel.length ? h("hr") : null, comuns.map(item));
   verObsoleto();
@@ -502,7 +502,7 @@ function montar() {
   document.addEventListener("click", e => document.querySelectorAll(".insp details.menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
   raiz = h("div", { class: "insp", hidden: true, role: "dialog", "aria-label": "Inspeção do compilador" },
     h("div", { class: "topo" }, btn("← Editor", () => fechar(true), { title: "Voltar ao editor (Esc)" }), tituloEl, h("span", { class: "esp" }),
-      btn("↻ Inspecionar de novo", () => inspecionar(), { class: "principal" }), expMenu, cfg),
+      btn("↻ Inspecionar de novo", () => inspecionar()), btn("📄 Baixar análise (.txt)", () => exportar("analise_completa"), { class: "principal", title: "Baixa um único arquivo .txt com a análise completa, etapa por etapa" }), expMenu, cfg),
     avisoEl, abasEl, corpo);
   document.body.append(raiz);
   const t = ler("abt-ide-tema"); if (temas.includes(t)) { tema = t; temaBtn.textContent = "Tema: " + tema; ativarTema(); }
