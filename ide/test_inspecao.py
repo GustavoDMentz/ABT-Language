@@ -435,6 +435,12 @@ class ServidorInspecao(unittest.TestCase):
         st, r = self.post("/api/exportar", {"hash": p["hash"], "item": "passos"})
         self.assertEqual(st, 200)
         self.assertIn("445", base64.b64decode(r["b64"]).decode("utf-8-sig"))
+        st, r = self.post("/api/exportar", {"hash": p["hash"], "item": "analise_completa"})
+        self.assertEqual((st, r["nome"]), (200, "analise_completa.txt"))
+        txt = base64.b64decode(r["b64"]).decode("utf-8-sig")
+        for parte in ("CÓDIGO-FONTE", "ANÁLISE LÉXICA", "ANÁLISE SINTÁTICA", "ÁRVORE SINTÁTICA", "REPRESENTAÇÃO INTERMEDIÁRIA", "ANÁLISE SEMÂNTICA", "OTIMIZAÇÕES"):
+            self.assertIn(parte, txt)
+        self.assertEqual(txt.count("ABT IDE — inspeção do compilador"), 1)
         self.assertEqual(self.post("/api/exportar", {"hash": p["hash"], "item": "nada"})[0], 400)
         st, r = self.post("/api/exportar", {"hash": "0" * 64, "item": "passos"})
         self.assertIn("expirada", r["erro_inspecao"])

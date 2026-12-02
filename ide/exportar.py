@@ -177,12 +177,35 @@ def saida_txt(p):
     return s
 
 
+def _corpo(s):
+    """Remove o cabeçalho padrão (`_cab`) de um texto, para reuni-lo em um arquivo só."""
+    return s.split("\n\n", 1)[1] if s.startswith(CABECALHO.split("%")[0]) and "\n\n" in s else s
+
+
+def analise_txt(p):
+    """Um único .txt com a análise inteira, etapa por etapa (formatado a partir do pacote real)."""
+    secoes = [("CÓDIGO-FONTE", p["codigo"]),
+              ("ANÁLISE LÉXICA E TABELA DE SÍMBOLOS", _corpo(tokens_simbolos_txt(p))),
+              ("CÓDIGO NORMALIZADO", _corpo(normalizado_txt(p))),
+              ("ANÁLISE SINTÁTICA (G2)", _corpo(passos_txt(p))),
+              ("ÁRVORE SINTÁTICA (AST)", p["ast"]["texto"] or "Não gerada (etapa anterior falhou)."),
+              ("REPRESENTAÇÃO INTERMEDIÁRIA (IR)", p["ir"]["texto"] or "Não gerada (etapa anterior falhou)."),
+              ("ANÁLISE SEMÂNTICA", _corpo(semantica_txt(p))),
+              ("OTIMIZAÇÕES", _corpo(otimizacoes_txt(p))),
+              ("SAÍDA", _corpo(saida_txt(p)))]
+    s = _cab(p, "Análise completa, etapa por etapa")
+    for i, (tit, txt) in enumerate(secoes, 1):
+        s += "%s\n%d. %s\n%s\n%s\n\n" % ("=" * 78, i, tit, "=" * 78, txt.rstrip("\n"))
+    return s
+
+
 def _json(x):
     return json.dumps(x, ensure_ascii=False, indent=1) + "\n"
 
 
 # id -> (nome do arquivo, tipo MIME, função(pacote) -> texto, tem BOM)
 ITENS = {
+    "analise_completa": ("analise_completa.txt", "text/plain", analise_txt),
     "tokens_simbolos": ("tokens_simbolos.txt", "text/plain", tokens_simbolos_txt),
     "tokens_csv": ("tokens.csv", "text/csv", tokens_csv),
     "simbolos_csv": ("simbolos.csv", "text/csv", simbolos_csv),
