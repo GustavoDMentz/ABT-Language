@@ -1,3 +1,29 @@
-# ABT acadêmica
+# ABT — Trabalho de Linguagens Formais e Autômatos
 
-Python 3, sem dependências. Execute `python main.py exemplo.txt --saida entrega`. O lexer grava dois TXT; o parser lê o normalizado e usa a tabela M calculada da G2. O gerador traduz diretamente as produções aceitas para Julia, sem executar. Para analisar somente o TXT: `python main.py entrega/codigo_normalizado.txt --sintatico --saida entrega`. Testes: `python -m unittest -v`. Use uma pasta nova a cada execução. Recorte G2 em português, sem semântica ou garantia de execução Julia para identificadores reservados de Julia. Versão completa: branch archive/abt-completa-0.15.0.
+## Objetivo
+
+Implementar os analisadores léxico e sintático conforme a gramática G2 definida na parte teórica do trabalho.
+
+## Execução
+
+Requer Python 3, sem bibliotecas externas.
+
+```bash
+python ABT.py exemplo.txt
+```
+
+## Arquivos gerados
+
+Na pasta `entrega/`:
+
+- `tokens_simbolos.txt`: tokens, lexemas, expressões regulares, posições e tabela de símbolos.
+- `codigo_normalizado.txt`: código com identificadores e números substituídos por `id` e `num`.
+- `passos_analise_sintatica.txt`: análise por pilha e consultas à tabela M.
+- `resultado_sintatico.txt`: aceitação ou primeiro erro sintático.
+- `programa.jl`: tradução direta para Julia, como complemento.
+
+## Testes
+
+```bash
+python -m unittest -v
+```
