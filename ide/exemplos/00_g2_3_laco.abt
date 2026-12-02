@@ -1,6 +1,0 @@
-# Laço: soma dos itens de uma lista
-total = 0
-para cada n em [3, 5, 8] {
-    total = total + n
-}
-mostrar total

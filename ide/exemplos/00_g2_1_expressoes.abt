@@ -1,6 +1,0 @@
-# Expressões e precedência
-a = 2
-b = 3
-c = a + b * 4
-mostrar c
-mostrar (a + b) * 4

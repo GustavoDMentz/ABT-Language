@@ -1,8 +1,0 @@
-# Laço com condicional: contar valores altos
-altos = 0
-para cada v em [4, 9, 7, 2] {
-    se v > 5 {
-        altos = altos + 1
-    }
-}
-mostrar altos
