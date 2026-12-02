@@ -1,3 +1,0 @@
-x = 3
-para cada i em [1, 2] { x = x + i }
-mostrar x

@@ -1,2 +1,0 @@
-função f(x) { y = x * 2 }
-mostrar f(1)

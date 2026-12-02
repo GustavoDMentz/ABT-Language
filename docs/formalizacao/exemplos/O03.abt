@@ -1,7 +1,0 @@
-a = 2.0
-b = 3
-mostrar -a ^ b
-mostrar (-a) ^ b
-mostrar a ^ -b
-mostrar a * -b
-mostrar (a + b) * 2
