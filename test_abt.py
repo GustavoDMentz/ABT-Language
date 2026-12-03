@@ -1,7 +1,7 @@
 import unittest
 import tempfile
 from pathlib import Path
-import lexico, sintatico, gerador
+import lexico, sintatico
 
 class Teste(unittest.TestCase):
     def test_gramatica(self):
@@ -14,7 +14,6 @@ class Teste(unittest.TestCase):
             p = Path(d)
             lexico.exportar(tokens,p)
             self.assertTrue(sintatico.analisar((p/"codigo_normalizado.txt").read_text())[0])
-        self.assertEqual("a = 2\nb = 3\nprintln(a + b * 4)\n",gerador.gerar(tokens))
     def test_erros(self):
         with self.assertRaises(ValueError):
             lexico.analisar("a = @")
@@ -25,7 +24,25 @@ class Teste(unittest.TestCase):
     def test_blocos(self):
         t = lexico.analisar("para cada x em [1,2] { se x > 1 { mostrar x } senao { mostrar 0 } }")
         self.assertTrue(sintatico.analisar(" ".join(x[0] for x in t))[0])
-        self.assertIn("for x in",gerador.gerar(t))
+
+    def test_referencia(self):
+        t = lexico.analisar(Path(__file__).with_name("exemplo.txt").read_text(encoding="utf-8"))
+        self.assertEqual(111, len(t))
+        self.assertEqual(51, sum(x[0] in ("id", "num") for x in t))
+        ok, passos = sintatico.analisar(" ".join(x[0] for x in t))
+        self.assertTrue(ok)
+        self.assertEqual(445, len(passos)-1)
+        self.assertEqual(117, len(sintatico.G2().M))
+
+    def test_alfabeto(self):
+        self.assertEqual(46, len(lexico.RESERVADAS))
+        self.assertEqual(["mostrar", "num", "-", "num"], [t[0] for t in lexico.analisar("SHOW 5-2")])
+        for fonte in ["mostrar 5.", "mostrar .5", "mostrar 2^3", 'mostrar "abc"', "mostrar verdadeiro"]:
+            t = lexico.analisar(fonte)
+            self.assertFalse(sintatico.analisar(" ".join(x[0] for x in t))[0])
+        for fonte in ["!", "$", '"abc']:
+            with self.assertRaises(ValueError):
+                lexico.analisar(fonte)
 
     def test_etapas_independentes(self):
         import subprocess

@@ -134,13 +134,13 @@ def analisar(texto):
     fita = texto.split() + [FIM]
     pilha = [FIM, gram.g.inicial]
     pos = 0
-    passos = ["Pilha\tEntrada\tConsulta\tAção"]
+    passos = ["Passo\tPilha\tEntrada\tConsulta\tAção", "1\tPrograma $\t" + " ".join(fita) + "\t-\tInicialização"]
     while pilha:
         topo, atual = pilha[-1], fita[pos]
         estado = " ".join(reversed(pilha)) + "\t" + " ".join(fita[pos:])
         consulta = "-"
         if topo == atual == FIM and pos == len(fita)-1:
-            passos.append(estado + "\t-\tAceita")
+            passos.append(str(len(passos)) + "\t" + estado + "\t-\tAceita")
             return True, passos
         if topo in gram.g.nts:
             consulta = f"M[{topo},{atual}]"
@@ -151,14 +151,14 @@ def analisar(texto):
                 n = cel[0][0]
                 pilha.pop()
                 pilha.extend(reversed(gram.g.regras[n-1][1]))
-                acao = gram.g.texto_regra(n)
+                acao = f"({n}) " + gram.g.texto_regra(n)
         elif topo == atual and topo != FIM:
             pilha.pop()
             pos += 1
             acao = "Casa " + atual
         else:
             acao = f"ERRO: esperado {topo}, encontrado {atual}"
-        passos.append(estado + "\t" + consulta + "\t" + acao)
+        passos.append(str(len(passos)) + "\t" + estado + "\t" + consulta + "\t" + acao)
         if acao.startswith("ERRO"):
             return False, passos
     return False, passos
