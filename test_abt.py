@@ -27,5 +27,25 @@ class Teste(unittest.TestCase):
         self.assertTrue(sintatico.analisar(" ".join(x[0] for x in t))[0])
         self.assertIn("for x in",gerador.gerar(t))
 
+    def test_etapas_independentes(self):
+        import subprocess
+        import sys
+        script = Path(__file__).with_name("ABT.py")
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            fonte = p / "entrada.txt"
+            fonte.write_text("a = 2\nmostrar a", encoding="utf-8")
+            def executar(etapa, arquivo):
+                return subprocess.run([sys.executable, str(script), etapa, str(arquivo)],
+                                      cwd=p, capture_output=True, text=True)
+            self.assertEqual(0, executar("lexico", fonte).returncode)
+            self.assertTrue((p / "tokens_simbolos.txt").exists())
+            self.assertFalse((p / "passos_analise_sintatica.txt").exists())
+            normal = p / "codigo_normalizado.txt"
+            self.assertEqual(0, executar("sintatico", normal).returncode)
+            self.assertTrue((p / "passos_analise_sintatica.txt").exists())
+            normal.write_text("id = num + * num", encoding="utf-8")
+            self.assertEqual(1, executar("sintatico", normal).returncode)
+
 if __name__ == "__main__":
     unittest.main()

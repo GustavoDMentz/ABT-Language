@@ -1,29 +1,25 @@
 # ABT — Trabalho de Linguagens Formais e Autômatos
 
-## Objetivo
+Implementação dos analisadores léxico e sintático conforme a gramática G2 da parte teórica. Requer Python 3, sem bibliotecas externas.
 
-Implementar os analisadores léxico e sintático conforme a gramática G2 definida na parte teórica do trabalho.
-
-## Execução
-
-Requer Python 3, sem bibliotecas externas.
+## 1. Analisador léxico
 
 ```bash
-python ABT.py exemplo.txt
+python3 ABT.py lexico exemplo.txt
 ```
 
-## Arquivos gerados
+Gera `tokens_simbolos.txt` (tabelas de tokens e símbolos) e `codigo_normalizado.txt` (identificadores e números substituídos por `id` e `num`).
 
-Na pasta `entrega/`:
+## 2. Analisador sintático
 
-- `tokens_simbolos.txt`: tokens, lexemas, expressões regulares, posições e tabela de símbolos.
-- `codigo_normalizado.txt`: código com identificadores e números substituídos por `id` e `num`.
-- `passos_analise_sintatica.txt`: análise por pilha e consultas à tabela M.
-- `resultado_sintatico.txt`: aceitação ou primeiro erro sintático.
-- `programa.jl`: tradução direta para Julia, como complemento.
+```bash
+python3 ABT.py sintatico codigo_normalizado.txt
+```
+
+Lê o TXT produzido na etapa anterior, consulta a tabela M, gera `passos_analise_sintatica.txt` e informa no console se o código está correto ou indica o primeiro erro.
 
 ## Testes
 
 ```bash
-python -m unittest -v
+python3 -m unittest -v
 ```
